@@ -1,0 +1,117 @@
+<div class="vault-container">
+  <div class="vault-header">
+    <div class="header-top">
+      <h2>🔓 My Vault</h2>
+      <div class="header-actions">
+        <button class="btn-icon" (click)="toggleSettings()" title="Settings">
+          ⚙️
+        </button>
+        <button class="btn-icon" (click)="onLock()" title="Lock Vault">
+          🔒
+        </button>
+      </div>
+    </div>
+
+    <div class="search-bar">
+      <input
+        type="search"
+        [(ngModel)]="searchQuery"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search by title, username, or URL..."
+        class="search-input"
+      />
+    </div>
+
+    <button class="btn-create" (click)="onCreateNew()">
+      + New Entry
+    </button>
+  </div>
+
+  @if (showSettings()) {
+    <div class="settings-panel">
+      <h3>Settings</h3>
+      
+      <div class="setting-group">
+        <label for="autoLockTimeout">Auto-lock timeout (minutes)</label>
+        <input
+          id="autoLockTimeout"
+          type="number"
+          [(ngModel)]="autoLockTimeout"
+          min="1"
+          max="60"
+          class="form-input"
+        />
+        <p class="setting-hint">
+          Vault will automatically lock after this many minutes of inactivity
+        </p>
+      </div>
+
+      <div class="setting-actions">
+        <button class="btn-secondary" (click)="toggleSettings()">
+          Cancel
+        </button>
+        <button class="btn-primary" (click)="onSaveSettings()">
+          Save Changes
+        </button>
+      </div>
+
+      <div class="danger-zone">
+        <h4>Danger Zone</h4>
+        <button class="btn-danger" (click)="onClearAllData()">
+          Clear All Data
+        </button>
+        <p class="danger-hint">
+          This will permanently delete your entire vault and master password. This action cannot be undone.
+        </p>
+      </div>
+    </div>
+  }
+
+  <div class="vault-content">
+    @if (vaultState.filteredEntries().length === 0) {
+      <div class="empty-state">
+        @if (searchQuery) {
+          <p>No entries match "{{ searchQuery }}"</p>
+        } @else {
+          <p>Your vault is empty</p>
+          <button class="btn-primary" (click)="onCreateNew()">
+            Create Your First Entry
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="entries-list">
+        @for (entry of vaultState.filteredEntries(); track entry.id) {
+          <div class="entry-card" (click)="onEditEntry(entry)">
+            <div class="entry-icon">🔑</div>
+            <div class="entry-content">
+              <h3 class="entry-title">{{ entry.title }}</h3>
+              <p class="entry-preview">{{ getEntryPreview(entry) }}</p>
+            </div>
+            <button
+              class="btn-delete"
+              (click)="onDeleteEntry(entry); $event.stopPropagation()"
+              title="Delete"
+            >
+              🗑️
+            </button>
+          </div>
+
+          @if (deleteConfirmId() === entry.id) {
+            <div class="delete-confirm">
+              <p>Delete "{{ entry.title }}"?</p>
+              <div class="confirm-actions">
+                <button class="btn-secondary" (click)="cancelDelete()">
+                  Cancel
+                </button>
+                <button class="btn-danger" (click)="confirmDelete()">
+                  Delete
+                </button>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    }
+  </div>
+</div>

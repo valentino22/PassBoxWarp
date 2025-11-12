@@ -1,0 +1,83 @@
+<div class="unlock-container">
+  <div class="unlock-card">
+    <div class="unlock-header">
+      <h2>{{ isSetupMode() ? 'Create Master Password' : 'Unlock Vault' }}</h2>
+      <p class="unlock-subtitle">
+        {{ isSetupMode() 
+          ? 'Choose a strong master password to secure your vault' 
+          : 'Enter your master password to access your vault' 
+        }}
+      </p>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="unlock-form">
+      <div class="form-group">
+        <label for="masterPassword">Master Password</label>
+        <div class="password-input-wrapper">
+          <input
+            id="masterPassword"
+            [type]="showPassword() ? 'text' : 'password'"
+            [(ngModel)]="masterPassword"
+            name="masterPassword"
+            class="form-input"
+            [placeholder]="isSetupMode() ? 'Create a strong password' : 'Enter your password'"
+            autocomplete="off"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword() ? '👁️' : '👁️‍🗨️' }}
+          </button>
+        </div>
+        @if (isSetupMode() && masterPassword) {
+          <div class="password-strength">
+            <span [class]="'strength-indicator strength-' + getPasswordStrength()">
+              {{ getPasswordStrength() | titlecase }}
+            </span>
+          </div>
+        }
+      </div>
+
+      @if (isSetupMode()) {
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password</label>
+          <input
+            id="confirmPassword"
+            [type]="showPassword() ? 'text' : 'password'"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            class="form-input"
+            placeholder="Re-enter your password"
+            autocomplete="off"
+            required
+          />
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div class="error-message">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (isSetupMode()) {
+        <div class="warning-box">
+          <strong>⚠️ Important:</strong> Your master password cannot be recovered. 
+          Make sure you remember it or store it in a safe place.
+        </div>
+      }
+
+      <button 
+        type="submit" 
+        class="btn-primary"
+        [disabled]="isLoading()"
+      >
+        {{ isLoading() ? 'Processing...' : (isSetupMode() ? 'Create Vault' : 'Unlock') }}
+      </button>
+    </form>
+  </div>
+</div>
