@@ -9,8 +9,7 @@ import { VaultEntry } from '../../../../core/models/vault-entry.model';
   selector: 'app-vault-list',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
-  templateUrl: './vault-list.component.html',
-  styleUrls: ['./vault-list.component.scss']
+  templateUrl: './vault-list.component.html'
 })
 export class VaultListComponent implements OnInit {
   searchQuery = '';
@@ -106,9 +105,15 @@ export class VaultListComponent implements OnInit {
   }
 
   getEntryPreview(entry: VaultEntry): string {
-    const parts = [];
-    if (entry.username) parts.push(entry.username);
-    if (entry.url) parts.push(entry.url);
-    return parts.join(' • ') || 'No details';
+    return entry.username || 'No username';
+  }
+
+  getInitials(title: string): string {
+    if (!title) return '';
+    const words = title.trim().split(/\s+/);
+    if (words.length === 1) {
+      return words[0].substring(0, 2).toUpperCase();
+    }
+    return (words[0][0] + words[1][0]).toUpperCase();
   }
 }

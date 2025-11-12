@@ -10,15 +10,16 @@ import { PasswordToggleComponent } from '../../../../shared/components/password-
   selector: 'app-entry-editor',
   standalone: true,
   imports: [CommonModule, FormsModule, PasswordToggleComponent],
-  templateUrl: './entry-editor.component.html',
-  styleUrls: ['./entry-editor.component.scss']
+  templateUrl: './entry-editor.component.html'
 })
 export class EntryEditorComponent implements OnInit {
   isEditMode = signal<boolean>(false);
   isLoading = signal<boolean>(false);
   errorMessage = signal<string>('');
+  showPassword = signal<boolean>(false);
 
   entryId: string | null = null;
+  entryMetadata: { createdAt: number, updatedAt: number } | null = null;
   
   formData = {
     title: '',
@@ -60,6 +61,11 @@ export class EntryEditorComponent implements OnInit {
       password: entry.password || '',
       url: entry.url || '',
       notes: entry.notes || ''
+    };
+
+    this.entryMetadata = {
+      createdAt: entry.createdAt,
+      updatedAt: entry.updatedAt
     };
   }
 
@@ -117,5 +123,46 @@ export class EntryEditorComponent implements OnInit {
     
     this.formData.password = password;
     this.vaultState.resetActivity();
+  }
+
+  togglePasswordVisibility() {
+    this.showPassword.update(val => !val);
+  }
+
+  async copyToClipboard(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (error) {
+      console.error('Failed to copy to clipboard:', error);
+    }
+  }
+
+  getPasswordStrength(): string {
+    if (this.formData.password.length === 0) return '';
+    if (this.formData.password.length < 8) return 'weak';
+    if (this.formData.password.length < 12) return 'medium';
+    return 'strong';
+  }
+
+  getPasswordStrengthLevel(): number {
+    const strength = this.getPasswordStrength();
+    if (strength === 'weak') return 2;
+    if (strength === 'medium') return 3;
+    if (strength === 'strong') return 4;
+    return 0;
+  }
+
+  async onDeleteEntry() {
+    if (!this.entryId) return;
+
+    const confirmed = confirm(`Delete "${this.formData.title}"?`);
+    if (!confirmed) return;
+
+    try {
+      await this.vaultState.deleteEntry(this.entryId);
+      this.router.navigate(['/vault']);
+    } catch (error) {
+      this.errorMessage.set('Failed to delete entry: ' + (error as Error).message);
+    }
   }
 }

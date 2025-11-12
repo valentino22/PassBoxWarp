@@ -21,8 +21,7 @@ import { VaultStateService } from '../../services/vault-state.service';
   selector: 'app-unlock',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  templateUrl: './unlock.component.html',
-  styleUrls: ['./unlock.component.scss']
+  templateUrl: './unlock.component.html'
 })
 export class UnlockComponent implements OnInit {
   masterPassword = '';
@@ -102,5 +101,13 @@ export class UnlockComponent implements OnInit {
     if (this.masterPassword.length < 8) return 'weak';
     if (this.masterPassword.length < 12) return 'medium';
     return 'strong';
+  }
+
+  getPasswordStrengthLevel(): number {
+    const strength = this.getPasswordStrength();
+    if (strength === 'weak') return 2;
+    if (strength === 'medium') return 3;
+    if (strength === 'strong') return 4;
+    return 0;
   }
 }

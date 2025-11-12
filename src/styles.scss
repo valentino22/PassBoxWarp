@@ -1,4 +1,4 @@
-/* Global Styles */
+/* Global Styles - Tailwind Compatible */
 
 * {
   box-sizing: border-box;
@@ -8,48 +8,26 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
-  color: #333;
-  background: #f5f5f5;
+  min-height: 100vh;
 }
 
 body {
+  font-family: 'Inter', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Utility classes */
-.text-center {
-  text-align: center;
-}
-
-.mt-1 { margin-top: 0.5rem; }
-.mt-2 { margin-top: 1rem; }
-.mt-3 { margin-top: 1.5rem; }
-.mt-4 { margin-top: 2rem; }
-
-.mb-1 { margin-bottom: 0.5rem; }
-.mb-2 { margin-bottom: 1rem; }
-.mb-3 { margin-bottom: 1.5rem; }
-.mb-4 { margin-bottom: 2rem; }
-
-/* Responsive breakpoints */
-@media (max-width: 768px) {
-  html {
-    font-size: 14px;
-  }
-
-  .app-content {
-    padding: 0.5rem !important;
-  }
-}
-
 /* Accessibility */
 *:focus-visible {
-  outline: 2px solid #667eea;
+  outline: 2px solid #135bec;
   outline-offset: 2px;
+}
+
+/* Smooth transitions for theme changes */
+* {
+  transition-property: background-color, border-color, color;
+  transition-duration: 200ms;
+  transition-timing-function: ease-in-out;
 }
 
 /* Print styles */
